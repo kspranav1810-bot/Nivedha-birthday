@@ -1,0 +1,247 @@
+<!--
+HappyBirthday_Nivedha.html
+Single-file romantic webpage you can copy-paste, save as `index.html` and open in any browser.
+Instructions: Save this file and open locally, or deploy to GitHub Pages / Netlify / Vercel.
+Change the image URLs or the audioSrc variable in the script to add your photos/music.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday, Nivedha ♥</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#FFDEE9; /* pale pink */
+      --bg2:#B5FFFC; /* mint */
+      --accent:#FF6B81; /* coral */
+      --card:#ffffffaa;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Montserrat,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: radial-gradient(circle at 10% 10%, #fff2f6 0%, rgba(255,255,255,0) 20%), linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;padding:24px;
+      overflow-x:hidden;color:#222;
+    }
+    .container{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.75));border-radius:20px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,0.12);position:relative}
+
+    header{display:flex;gap:16px;align-items:center}
+    .logo{font-family:'Great Vibes',cursive;font-size:36px;color:var(--accent);}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:4px 0 12px;color:#444}
+
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+    .card{background:var(--card);padding:18px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+
+    .message{font-size:18px;line-height:1.5}
+    .signature{margin-top:18px;font-weight:700;color:var(--accent)}
+
+    .photo-area{display:flex;flex-direction:column;gap:12px}
+    .photo{height:200px;border-radius:12px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center}
+    .photo img{width:100%;height:100%;object-fit:cover}
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button{border:0;background:var(--accent);color:white;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    button.ghost{background:transparent;border:2px solid rgba(0,0,0,0.06);color:#222}
+
+    .reasons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+    .reason{background:var(--glass);padding:8px;border-radius:10px;font-size:14px}
+
+    /* heart animation */
+    .floating-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .heart{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);opacity:0.9}
+    .heart:before,.heart:after{content:'';position:absolute;width:14px;height:22px;border-radius:14px;background:var(--accent)}
+    .heart:before{left:6px;transform:rotate(-45deg)}
+    .heart:after{left:0;transform:rotate(45deg)}
+
+    /* confetti */
+    canvas#confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
+    footer{margin-top:18px;text-align:center;color:#444}
+
+    @media (max-width:880px){
+      .hero{grid-template-columns:1fr;}
+      .photo{height:160px}
+      .reasons{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="page">
+    <div class="floating-hearts" aria-hidden="true"></div>
+    <canvas id="confetti"></canvas>
+
+    <header>
+      <div class="logo">Happy Birthday</div>
+      <div style="flex:1">
+        <h1>Happy Birthday, Nivedha ❤️</h1>
+        <p class="lead">A small digital surprise made just for you.</p>
+      </div>
+      <div style="text-align:right">
+        <button id="playBtn">Play 🎵</button>
+      </div>
+    </header>
+
+    <main class="hero" style="margin-top:16px">
+      <section class="card">
+        <div class="message">
+          <p>My dearest <strong>Nivedha</strong>,</p>
+          <p>Happy birthday my love ❤️ — today is your day, and I made this little website to tell you how special you are to me.</p>
+
+          <div class="signature">— With all my love, Pranav</div>
+
+          <div style="margin-top:14px">
+            <strong>If u got issues i got tissues</strong>
+            <div style="font-size:13px;color:#555;margin-top:6px">(Because I'll always be here for the laughs, the tears, and everything in between.)</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="controls">
+              <button id="openJar">Open "Reasons I Love You"</button>
+              <button id="downloadBtn" class="ghost">Download this page</button>
+              <button id="shareLink" class="ghost">Copy link (local)</button>
+            </div>
+          </div>
+
+          <div id="reasonsPanel" style="display:none;margin-top:12px">
+            <div class="reasons">
+              <div class="reason">You make me feel safe.</div>
+              <div class="reason">I love your smile.</div>
+              <div class="reason">You understand me without words.</div>
+              <div class="reason">I love how you laugh at my jokes.</div>
+              <div class="reason">You make ordinary days special.</div>
+              <div class="reason">You chose me.</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <aside class="photo-area">
+        <div class="card photo">
+          <!-- Replace the src with your pictures. Multiple img tags are fine. -->
+          <img id="mainPhoto" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=800&auto=format&fit=crop&cs=tinysrgb" alt="memory photo">
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-weight:700">Quick Notes</div>
+          <div style="font-size:14px;color:#333">Tap the buttons to play music, open the jar, or download this page to keep forever.</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <small>Open this page on mobile for a cosy experience. You can edit any text or photo by opening the HTML file in a text editor.</small>
+    </footer>
+  </div>
+
+  <script>
+    // --- Config ---
+    const audioSrc = ''; // optional: paste a direct mp3 URL here (or leave blank)
+
+    // Create a simple audio player if audioSrc provided
+    const playBtn = document.getElementById('playBtn');
+    let audio;
+    if (audioSrc){
+      audio = new Audio(audioSrc);
+      audio.loop = true;
+      playBtn.addEventListener('click', ()=>{
+        if (audio.paused) { audio.play(); playBtn.textContent='Pause ⏸️' } else { audio.pause(); playBtn.textContent='Play 🎵' }
+      });
+    } else {
+      playBtn.addEventListener('click', ()=>{
+        alert('No music linked. To add music, open the HTML file and set the audioSrc variable at the top of the script to a direct mp3 link.');
+      });
+    }
+
+    // Reasons jar toggle
+    const openJar = document.getElementById('openJar');
+    const reasonsPanel = document.getElementById('reasonsPanel');
+    openJar.addEventListener('click', ()=>{
+      const show = reasonsPanel.style.display === 'none' || reasonsPanel.style.display === '';
+      reasonsPanel.style.display = show ? 'block' : 'none';
+      if (show) launchConfetti();
+    });
+
+    // Download the HTML file
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html],{type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'HappyBirthday_Nivedha.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy a tiny shareable local link (not hosted) - copies file contents so user can paste in a message or save
+    document.getElementById('shareLink').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(window.location.href);
+        alert('Copied current page URL to clipboard. If you opened it locally, share the file instead.');
+      }catch(e){
+        alert('Could not copy URL. You can download the file and share it.');
+      }
+    });
+
+    // Floating hearts generator
+    const heartsLayer = document.querySelector('.floating-hearts');
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className='heart';
+      const size = 18 + Math.random()*26;
+      h.style.width = size+'px'; h.style.height = size+'px';
+      h.style.left = (10 + Math.random()*80)+'%';
+      h.style.top = (60 + Math.random()*40)+'%';
+      h.style.opacity = 0.9 - Math.random()*0.5;
+      heartsLayer.appendChild(h);
+      const rise = 4000 + Math.random()*5000;
+      h.animate([
+        {transform: 'translateY(0) scale(0.6)', opacity: h.style.opacity},
+        {transform: 'translateY(-300px) scale(1)', opacity:0}
+      ],{duration:rise, easing:'ease-out'});
+      setTimeout(()=>h.remove(), rise+50);
+    }
+    setInterval(spawnHeart, 800);
+
+    // Simple confetti (canvas)
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    function resize(){canvas.width = window.innerWidth; canvas.height = window.innerHeight}
+    window.addEventListener('resize', resize); resize();
+
+    function launchConfetti(){
+      const pieces = [];
+      const count = 80;
+      for(let i=0;i<count;i++){
+        pieces.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height/2,vy:2+Math.random()*6,vx:-3+Math.random()*6, size:6+Math.random()*8,rot:Math.random()*360,spin: -0.1+Math.random()*0.2})
+      }
+      let t=0; const ttl=300; function frame(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p=>{
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot * Math.PI/180);
+          ctx.fillStyle = ['#FF6B81','#FFD166','#06D6A0','#8ECAE6'][Math.floor(Math.random()*4)];
+          ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+          ctx.restore();
+        });
+        t++; if (t<ttl) requestAnimationFrame(frame); else ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+      frame();
+    }
+
+    // Optional: show a sweet typed message effect on first load
+    (function typeIntro(){
+      const el = document.querySelector('.lead');
+      const msg = 'A small digital surprise made just for you.';
+      let i=0; el.textContent='';
+      const iv = setInterval(()=>{ el.textContent += msg[i++] || ''; if (i>=msg.length) clearInterval(iv); }, 24);
+    })();
+
+  </script>
+</body>
+</html>
